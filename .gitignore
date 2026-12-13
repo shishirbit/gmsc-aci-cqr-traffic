@@ -1,0 +1,6 @@
+results/models/
+results/results/*.npz
+results/run.log
+graphs/*.pkl
+data/
+__pycache__/

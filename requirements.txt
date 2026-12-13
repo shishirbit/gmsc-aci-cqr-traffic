@@ -1,0 +1,5 @@
+numpy
+pandas
+scipy
+torch>=2.0
+tables        # only for convert_h5.py
