@@ -1,0 +1,50 @@
+{
+ "train": {
+  "steps": 31269,
+  "readings": 10162425,
+  "zero_readings": 0,
+  "zero_fraction": 0.0
+ },
+ "val": {
+  "steps": 5212,
+  "readings": 1693900,
+  "zero_readings": 172,
+  "zero_fraction": 0.00010154082295294882
+ },
+ "cal": {
+  "steps": 5211,
+  "readings": 1693575,
+  "zero_readings": 132,
+  "zero_fraction": 7.794163234577743e-05,
+  "targets_h3": 1686100,
+  "missing_targets_h3": 132,
+  "targets_h6": 1686100,
+  "missing_targets_h6": 132,
+  "targets_h12": 1686100,
+  "missing_targets_h12": 132
+ },
+ "test": {
+  "steps": 10424,
+  "readings": 3387800,
+  "zero_readings": 217,
+  "zero_fraction": 6.405336796741249e-05
+ },
+ "windows": {
+  "train": 31246,
+  "val": 5189,
+  "cal": 5188,
+  "test": 10401
+ },
+ "zero_runs": {
+  "count": 521,
+  "single_step": 521,
+  "steps_in_runs_ge_12": 0,
+  "steps_total": 521,
+  "median": 1.0,
+  "p90": 1.0
+ },
+ "isolated_zeros": {
+  "count": 521,
+  "share_of_zeros": 1.0
+ }
+}

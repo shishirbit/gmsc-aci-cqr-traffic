@@ -27,3 +27,8 @@ metr eval --backbone dcrnn --seeds 0 1 2
 metr eval --backbone staeformer --batch 16 --seeds 0 1 2
 "$PY" aggregate.py "$OUT/results" "$OUT/summary_by_seed.csv" >> "$LOG" 2>&1
 echo "ALL DONE $(date)" >> "$LOG"
+
+# Extra experiments of the second revision round (failure rates, abrupt shift, zero-speed rule)
+"$PY" extra.py --dataset metr-la  --data "$DATA" --graph "$GRAPHS/adj_mx.pkl"     --out "$OUT" --seeds 0 1 2 3 4 >> "$LOG" 2>&1 || echo "FAILED extra metr-la"  >> "$LOG"
+"$PY" extra.py --dataset pems-bay --data "$DATA" --graph "$GRAPHS/adj_mx_bay.pkl" --out "$OUT" --seeds 0 1 2 3 4 >> "$LOG" 2>&1 || echo "FAILED extra pems-bay" >> "$LOG"
+"$PY" extra_tables.py "$OUT/extra" "$OUT/extra" "$OUT/summary_by_seed.csv" >> "$LOG" 2>&1

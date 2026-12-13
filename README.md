@@ -17,9 +17,12 @@ using only outcomes that have already been observed (feedback delay = forecast h
 | `code/run.py` | Experiment driver: `select` (validation-period tuning), `eval`, `ensemble` |
 | `code/run_all.sh` | Runs every experiment in the paper |
 | `code/aggregate.py` | Builds `summary_by_seed.csv` from the per-seed result files |
+| `code/extra.py` | Failure-rate sweep, abrupt speed shift and zero-speed rule (reuses the trained models) |
+| `code/extra_tables.py` | Tables for the extra experiments |
 | `code/convert_h5.py` | Converts the DCRNN `.h5` speed files to the CSV files the code reads |
 | `results/params/` | Hyperparameters selected on the validation period (`lam`, `gamma`, stratum `edges`) and the full selection grid |
 | `results/per_seed/` | Per-seed metadata: point accuracy, ACI update counts, matched-coverage widths, run times |
+| `results/extra/` | Per-seed summary of the extra experiments and missingness statistics of every split |
 | `results/summary_by_seed.csv` | One row per dataset x backbone x seed x scenario x horizon x level x method: coverage, width, Winkler score, coverage and size of every missingness stratum, worst-stratum coverage, coverage at outage onset, rush-hour and off-peak coverage, and daily coverage sums |
 
 ## Data
