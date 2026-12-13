@@ -1,103 +1,103 @@
 \documentclass[border=1pt]{standalone}
-\usepackage{amsmath,amssymb,bm}
+\usepackage{amsmath,amssymb}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric,patterns}
-\definecolor{fc}{HTML}{E8F0FA}   % forecasting
-\definecolor{fe}{HTML}{3D6FB0}
-\definecolor{cc}{HTML}{E7F4EA}   % calibration
-\definecolor{ce}{HTML}{2E7D4A}
-\definecolor{oc}{HTML}{FFF4DB}   % output
-\definecolor{oe}{HTML}{B07A12}
-\definecolor{rc}{HTML}{FBE7EE}   % feedback
-\definecolor{re}{HTML}{A23B72}
+\usetikzlibrary{arrows.meta,calc,backgrounds}
+\definecolor{fc}{HTML}{E8F0FA}\definecolor{fe}{HTML}{3D6FB0}
+\definecolor{cc}{HTML}{E7F4EA}\definecolor{ce}{HTML}{2E7D4A}
+\definecolor{oc}{HTML}{FFF4DB}\definecolor{oe}{HTML}{B07A12}
+\definecolor{rc}{HTML}{FBE7EE}\definecolor{re}{HTML}{A23B72}
 \definecolor{dead}{HTML}{C9C9C9}
 \begin{document}
 \begin{tikzpicture}[
-  font=\footnotesize, >={Stealth[length=2.2mm]},
-  box/.style={draw=#1, line width=0.6pt, rounded corners=2pt, align=center, inner sep=3pt},
-  arr/.style={->, line width=0.7pt, draw=black!75},
-  lab/.style={font=\scriptsize\itshape, text=black!65},
-  node distance=2mm]
+  font=\footnotesize, >={Stealth[length=2mm,width=1.6mm]},
+  box/.style={draw=#1, line width=0.6pt, rounded corners=2pt, align=center, inner sep=2pt},
+  arr/.style={->, line width=0.65pt, draw=black!80, rounded corners=1.5pt},
+  ttl/.style={font=\footnotesize\bfseries, anchor=west}]
 
-% ---------------- (a) sensor graph ----------------
-\begin{scope}[shift={(0,0)}]
-  \foreach \n/\x/\y/\s in {1/0.15/2.9/ok, 2/0.95/3.35/ok, 3/1.7/2.95/dead, 4/0.55/2.15/dead,
-                          5/1.35/2.2/ok, 6/0.25/1.35/ok, 7/1.05/1.45/dead, 8/1.8/1.6/ok}{
-    \ifnum\pdfstrcmp{\s}{dead}=0
-      \node[circle, draw=black!55, fill=dead, inner sep=0pt, minimum size=4.2mm] (s\n) at (\x,\y) {};
-      \draw[black!55, line width=0.5pt] (\x-0.08,\y-0.08) -- (\x+0.08,\y+0.08) (\x-0.08,\y+0.08) -- (\x+0.08,\y-0.08);
-    \else
-      \node[circle, draw=fe, fill=fc, inner sep=0pt, minimum size=4.2mm] (s\n) at (\x,\y) {};
-    \fi}
-  \foreach \a/\b in {1/2,2/3,1/4,4/5,2/5,3/5,4/6,6/7,4/7,5/8,7/8,3/8}{\draw[black!40, line width=0.5pt] (s\a) -- (s\b);}
-  \node[circle, draw=re, line width=1pt, inner sep=0pt, minimum size=5.6mm] at (s5) {};
-  \node[font=\scriptsize, text=re] at (1.35,2.62) {$i$};
-  \node[lab, align=center] at (0.98,0.85) {road graph $\mathcal{G}$; failed\\[-1pt] sensors in grey};
-  \node[font=\footnotesize\bfseries, anchor=west] at (-0.05,3.95) {(a) Input};
-  \node[align=center, font=\scriptsize] at (0.98,0.15) {$\tilde{\mathbf{x}}_{t-L+1:t},\ \mathbf{m}_{t-L+1:t}$};
-\end{scope}
+% ============ grid (cm) ============
+% rows: point 3.1, quantile 2.0, statistic 0.8
+% columns: input 0-2.15 | forecasting 2.35-6.35 | calibration 6.55-9.35 | interval 9.6-12.85
 
-% ---------------- (b) forecasting ----------------
-\begin{scope}[shift={(2.5,0)}]
-  \node[box=fe, fill=fc, minimum width=2.05cm, minimum height=0.78cm] (pt) at (1.1,3.15) {GCGRU\\[-1pt]point model};
-  \node[box=fe, fill=fc, minimum width=2.05cm, minimum height=0.78cm] (qr) at (1.1,2.05) {GCGRU-QR\\[-1pt]quantile model};
-  \node[box=fe, fill=fc, minimum width=2.05cm, minimum height=0.95cm] (gs) at (1.1,0.82)
-       {$g_{t,i}=(1{-}\lambda)\rho_{t,i}$\\[-1pt]$\;+\;\lambda\,\rho^{\mathrm{nb}}_{t,i}$};
-  \node[font=\scriptsize, anchor=west] (yo) at (2.25,3.15) {$\hat y_{t,i}$};
-  \node[font=\scriptsize, anchor=west] (qo) at (2.25,2.05) {$\hat q^{\,lo}_{t,i},\ \hat q^{\,hi}_{t,i}$};
-  \node[font=\scriptsize, anchor=west, align=left] (ko) at (2.25,0.82) {stratum\\[-1pt]$k=k(g_{t,i})$};
-  \draw[arr] (pt.east) -- (yo.west); \draw[arr] (qr.east) -- (qo.west); \draw[arr] (gs.east) -- (ko.west);
-  \node[font=\footnotesize\bfseries, anchor=west] at (-0.05,3.95) {(b) Forecasting};
-\end{scope}
-\coordinate (inR) at (2.2,2.1);
-\foreach \y in {3.15,2.05,0.82}{\draw[arr] (inR) -- (2.5,\y);}
-\draw[line width=0.7pt, black!75] (1.98,2.1) -- (inR);
-
-% ---------------- (c) calibration ----------------
-\begin{scope}[shift={(6.7,0)}]
-  \node[font=\footnotesize\bfseries, anchor=west] at (-0.05,3.95) {(c) Calibration};
-  \foreach \k/\x in {1/0.12,2/0.70,3/1.28,4/1.86}{
-    \foreach \h [count=\j] in {0.18,0.32,0.42,0.30,0.16,0.08}{
-      \pgfmathsetmacro{\hh}{\h*(1+0.35*(\k-1))}
-      \ifnum\k=3
-        \fill[ce!70] (\x+0.072*\j-0.072,2.72) rectangle ++(0.064,\hh);
-      \else
-        \fill[ce!30] (\x+0.072*\j-0.072,2.72) rectangle ++(0.064,\hh);
-      \fi}
-    \node[font=\scriptsize] at (\x+0.21,2.55) {$\mathcal{S}_{\k}$};}
-  \node[box=ce, fit={(0.03,2.42) (2.36,3.55)}, inner sep=1pt] (banks) {};
-  \node[box=ce, fill=cc, minimum width=2.35cm, minimum height=0.7cm, font=\scriptsize] (rad) at (1.25,1.72)
-       {$r_{t,k}=\hat Q\big(\mathcal{S}_k;\,\alpha_{t+1,k}\big)$};
-  \node[box=ce, fill=cc, minimum width=2.05cm, minimum height=0.7cm, font=\scriptsize] (lev) at (1.1,0.62)
-       {levels $\alpha_{t,1},\dots,\alpha_{t,K}$};
-  \draw[arr] (banks.south) -- (rad.north);
-  \draw[arr] (lev.north) -- (lev.north |- rad.south);
-\end{scope}
-\draw[arr] (ko.east) -- (6.6,0.82) -- (6.6,2.98) -- (banks.west |- 0,2.98);
-
-% ---------------- (d) output and feedback ----------------
-\begin{scope}[shift={(9.95,0)}]
-  \node[font=\footnotesize\bfseries, anchor=west] at (-0.05,3.95) {(d) Interval};
-  \node[box=oe, fill=oc, minimum width=2.55cm, minimum height=1.85cm] (out) at (1.35,2.55) {};
-  \draw[black!35, line width=0.4pt] (0.25,1.8) -- (2.45,1.8);
-  \fill[oe!25] (0.35,1.95) -- (0.9,2.13) -- (1.5,1.95) -- (2.35,2.2) -- (2.35,2.8) -- (1.5,2.57) -- (0.9,2.8) -- (0.35,2.57) -- cycle;
-  \draw[oe, line width=0.8pt] (0.35,2.26) -- (0.9,2.46) -- (1.5,2.26) -- (2.35,2.5);
-  \node[font=\scriptsize, align=center] at (1.35,3.15) {$\mathcal{C}_{t,i}=[\hat q^{\,lo}_{t,i}-r_{t,k},$\\[-1pt]$\hat q^{\,hi}_{t,i}+r_{t,k}]$};
-  \node[box=re, fill=rc, minimum width=2.25cm, minimum height=0.9cm, font=\scriptsize] (fb) at (1.5,0.62)
-       {$y_{t+h,i}$ observed at $t+h$\\[-1pt]if sensor $i$ is online};
-  \draw[arr] (out.south -| fb.north) -- (fb.north);
-\end{scope}
-\draw[arr] (rad.east) -- ($(out.west)+(0,-0.83)$);
-\draw[arr] (qo.east) -- ++(0.12,0) |- (6.6,2.25) -- (9.75,2.25) |- ($(out.west)+(0,-0.3)$);
-\draw[arr, dashed] (yo.east) -- ++(0.12,0) |- (9.7,3.72) |- ($(out.west)+(0,0.55)$);
-\draw[arr, draw=re, line width=0.9pt] (fb.west) -- node[above=0.5pt, font=\scriptsize, text=re]{delay $h$} (lev.east);
-
-% background panels
+% ---------- panels ----------
 \begin{scope}[on background layer]
-  \fill[black!3, rounded corners=4pt] (-0.15,-0.15) rectangle (2.25,4.2);
-  \fill[fc!45, rounded corners=4pt] (2.4,-0.15) rectangle (6.52,4.2);
-  \fill[cc!45, rounded corners=4pt] (6.68,-0.15) rectangle (9.62,4.2);
-  \fill[oc!40, rounded corners=4pt] (9.82,-0.15) rectangle (12.85,4.2);
+  \fill[black!4, rounded corners=4pt] (-0.1,0.0) rectangle (2.15,4.45);
+  \fill[fc!50,  rounded corners=4pt] (2.35,0.0) rectangle (6.35,4.45);
+  \fill[cc!50,  rounded corners=4pt] (6.55,0.0) rectangle (9.35,4.45);
+  \fill[oc!45,  rounded corners=4pt] (9.6,0.0)  rectangle (12.6,4.45);
 \end{scope}
+\node[ttl] at (-0.05,4.2) {(a) Input};
+\node[ttl] at (2.4,4.2)  {(b) Forecasting};
+\node[ttl] at (6.6,4.2)  {(c) Calibration};
+\node[ttl] at (9.65,4.2) {(d) Interval};
+
+% ---------- (a) sensor graph ----------
+\foreach \n/\x/\y/\s in {1/0.2/3.05/0, 2/0.95/3.5/0, 3/1.7/3.1/1, 4/0.55/2.3/1,
+                        5/1.35/2.35/0, 6/0.3/1.5/0, 7/1.05/1.6/1, 8/1.8/1.75/0}{
+  \ifnum\s=1
+    \node[circle, draw=black!55, fill=dead, inner sep=0pt, minimum size=4mm] (s\n) at (\x,\y) {};
+    \draw[black!55, line width=0.5pt] (\x-0.075,\y-0.075) -- (\x+0.075,\y+0.075) (\x-0.075,\y+0.075) -- (\x+0.075,\y-0.075);
+  \else
+    \node[circle, draw=fe, fill=fc, inner sep=0pt, minimum size=4mm] (s\n) at (\x,\y) {};
+  \fi}
+\begin{scope}[on background layer]
+  \foreach \a/\b in {1/2,2/3,1/4,4/5,2/5,3/5,4/6,6/7,4/7,5/8,7/8,3/8}{\draw[black!40, line width=0.5pt] (s\a) -- (s\b);}
+\end{scope}
+\node[circle, draw=re, line width=0.9pt, inner sep=0pt, minimum size=5.4mm] at (s5) {};
+\node[font=\scriptsize, text=re] at (1.35,2.75) {$i$};
+\node[font=\scriptsize\itshape, text=black!65, align=center] at (1.0,0.98) {failed sensors\\[-2pt]in grey};
+\node[font=\scriptsize] at (1.0,0.4) {$\tilde{\mathbf{x}}_{t-L+1:t},\ \mathbf{m}_{t-L+1:t}$};
+
+% ---------- (b) forecasting ----------
+\node[box=fe, fill=fc, minimum width=2.0cm, minimum height=0.75cm] (pt) at (3.6,3.1) {GCGRU\\[-1pt]point model};
+\node[box=fe, fill=fc, minimum width=2.0cm, minimum height=0.75cm] (qr) at (3.6,2.0) {GCGRU-QR\\[-1pt]quantile model};
+\node[box=fe, fill=fc, minimum width=2.0cm, minimum height=0.9cm]  (gs) at (3.6,0.8)
+     {$g_{t,i}=(1{-}\lambda)\rho_{t,i}$\\[-1pt]$+\,\lambda\,\rho^{\mathrm{nb}}_{t,i}$};
+\node[font=\scriptsize, anchor=west, inner sep=1pt] (yo) at (4.95,3.1) {$\hat y_{t,i}$};
+\node[font=\scriptsize, anchor=west, inner sep=1pt] (qo) at (4.95,2.0) {$\hat q^{\,lo}_{t,i},\hat q^{\,hi}_{t,i}$};
+\node[font=\scriptsize, anchor=west, inner sep=1pt, align=left] (ko) at (4.95,0.8) {stratum\\[-1pt]$k=k(g_{t,i})$};
+\draw[arr] (pt.east) -- (yo.west);
+\draw[arr] (qr.east) -- (qo.west);
+\draw[arr] (gs.east) -- (ko.west);
+% input bus
+\draw[line width=0.65pt, black!80] (2.05,2.0) -- (2.45,2.0);
+\draw[line width=0.65pt, black!80] (2.45,0.8) -- (2.45,3.1);
+\foreach \y in {3.1,2.0,0.8}{\draw[arr] (2.45,\y) -- (2.6,\y);}
+\fill[black!80] (2.45,2.0) circle (0.9pt);
+
+% ---------- (c) calibration ----------
+\def\cx{7.95}
+\node[box=ce, minimum width=2.55cm, minimum height=0.95cm] (banks) at (\cx,3.05) {};
+\foreach \k/\x in {1/6.85,2/7.43,3/8.01,4/8.59}{
+  \foreach \h [count=\j] in {0.11,0.2,0.27,0.19,0.1,0.05}{
+    \pgfmathsetmacro{\hh}{\h*(1+0.3*(\k-1))}
+    \ifnum\k=3 \def\cl{ce!75}\else\def\cl{ce!30}\fi
+    \fill[\cl] (\x+0.068*\j-0.068,2.88) rectangle ++(0.06,\hh);}
+  \node[font=\scriptsize, inner sep=0pt] at (\x+0.2,2.72) {$\mathcal{S}_{\k}$};}
+\node[box=ce, fill=cc, minimum width=2.55cm, minimum height=0.62cm, font=\scriptsize] (rad) at (\cx,1.85)
+     {$r_{t,k}=\hat Q\big(\mathcal{S}_k;\,\alpha_{t+1,k}\big)$};
+\node[box=ce, fill=cc, minimum width=2.3cm, minimum height=0.62cm, font=\scriptsize] (lev) at (\cx,0.8)
+     {levels $\alpha_{t,1},\dots,\alpha_{t,K}$};
+\draw[arr] (banks.south) -- (rad.north);
+\draw[arr] (lev.north) -- (rad.south);
+
+% stratum k selects bank S_k
+\draw[arr] (ko.east) -- (6.45,0.8) -- (6.45,3.05) -- (banks.west);
+
+% ---------- (d) interval and feedback ----------
+\node[box=oe, fill=oc, minimum width=2.6cm, minimum height=2.05cm] (out) at (11.1,2.475) {};
+\node[font=\scriptsize, align=center] at (11.1,3.07) {$\mathcal{C}_{t,i}=\big[\hat q^{\,lo}_{t,i}-r_{t,k},$\\[-1pt]$\hat q^{\,hi}_{t,i}+r_{t,k}\big]$};
+\draw[black!35, line width=0.4pt] (10.0,1.6) -- (12.2,1.6);
+\fill[oe!25] (10.1,1.72) -- (10.75,1.88) -- (11.35,1.74) -- (12.15,1.96) -- (12.15,2.5) -- (11.35,2.3) -- (10.75,2.46) -- (10.1,2.3) -- cycle;
+\draw[oe, line width=0.8pt] (10.1,2.01) -- (10.75,2.17) -- (11.35,2.02) -- (12.15,2.23);
+\node[box=re, fill=rc, minimum width=2.3cm, minimum height=0.62cm, font=\scriptsize] (fb) at (11.1,0.8)
+     {$y_{t+h,i}$ observed at $t+h$\\[-1pt]if sensor $i$ is online};
+\draw[arr] (out.south) -- (fb.north);
+\draw[arr] (rad.east) -- (rad.east -| out.west);
+% quantile band (solid) and point forecast (dashed) enter the interval from above
+\draw[arr] (qo.east) -- (6.2,2.0) -- (6.2,3.72) -- (10.4,3.72) -- (10.4,3.5);
+\draw[arr, dashed] (yo.east) -- (6.0,3.1) -- (6.0,3.9) -- (11.8,3.9) -- (11.8,3.5);
+% delayed feedback
+\draw[arr, draw=re, line width=0.85pt] (fb.west) -- (fb.west -| lev.east);
+\node[font=\scriptsize, text=re] at ($(lev.east)!0.5!(fb.west)+(0,-0.52)$) {delay $h$};
 \end{tikzpicture}
 \end{document}
